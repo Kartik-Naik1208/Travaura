@@ -1,0 +1,394 @@
+===============================================================================
+                    USE CASE DIAGRAM - TRAVEL BOOKING APPLICATION
+===============================================================================
+
+SYSTEM OVERVIEW:
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           TRAVEL BOOKING SYSTEM                             │
+│                                                                             │
+│  Primary Actors: Registered User, Guest User                               │
+│  Secondary Actors: System Administrator, Firebase Services                 │
+│  Use Cases: 28 total use cases across 6 categories                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+===============================================================================
+                                ACTORS
+===============================================================================
+
+PRIMARY ACTORS:
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  REGISTERED USER                                                            │
+│  • Description: User who has created an account and can access all features│
+│  • Responsibilities:                                                        │
+│    ├─ Perform all booking operations (flights, hotels, tours)              │
+│    ├─ Manage profile and settings                                          │
+│    ├─ View and manage booking history                                      │
+│    ├─ Access help system and about information                             │
+│    ├─ Handle offline mode operations                                       │
+│    └─ Sync data with cloud storage                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  GUEST USER                                                                 │
+│  • Description: User who has not registered but can access limited features│
+│  • Responsibilities:                                                        │
+│    ├─ Register new account                                                 │
+│    ├─ Reset password via email                                             │
+│    ├─ Access help system                                                   │
+│    └─ View about information                                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+SECONDARY ACTORS:
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  SYSTEM ADMINISTRATOR                                                       │
+│  • Description: System administrator who manages the application           │
+│  • Responsibilities:                                                        │
+│    ├─ Update booking statuses                                              │
+│    ├─ Monitor system synchronization                                       │
+│    ├─ Manage system settings                                               │
+│    └─ Handle system maintenance                                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  FIREBASE SERVICES                                                          │
+│  • Description: External services providing authentication and cloud storage│
+│  • Responsibilities:                                                        │
+│    ├─ Handle user authentication and authorization                         │
+│    ├─ Provide cloud database services (Firestore)                         │
+│    ├─ Manage data synchronization and real-time updates                   │
+│    ├─ Ensure data security and encryption                                 │
+│    └─ Handle password reset and email services                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+===============================================================================
+                                USE CASES BY CATEGORY
+===============================================================================
+
+1. AUTHENTICATION USE CASES
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC1: Login to System                                                   │
+   │  • Actor: Registered User                                               │
+   │  • Description: User logs into the system using email and password     │
+   │  • Preconditions: User has a registered account                        │
+   │  • Main Flow: Input validation → Firebase authentication → Session     │
+   │  • Postconditions: User is logged in and can access system features    │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC2: Register New Account                                              │
+   │  • Actor: Guest User                                                    │
+   │  • Description: New user creates an account in the system              │
+   │  • Preconditions: User does not have an account                        │
+   │  • Main Flow: Input validation → Firebase account creation → Data save │
+   │  • Postconditions: New account is created and user can login           │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC3: Reset Password                                                    │
+   │  • Actor: Guest User                                                    │
+   │  • Description: User requests password reset via email                 │
+   │  • Preconditions: User has a registered account                        │
+   │  • Main Flow: Email validation → Firebase reset email → Confirmation  │
+   │  • Postconditions: Reset email is sent to user                         │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC4: Manage User Profile                                               │
+   │  • Actor: Registered User                                               │
+   │  • Description: User views and updates profile information             │
+   │  • Preconditions: User is logged in                                    │
+   │  • Main Flow: Access profile → Display data → Update → Save to Firestore│
+   │  • Postconditions: Profile information is updated                      │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC5: Logout from System                                                │
+   │  • Actor: Registered User                                               │
+   │  • Description: User logs out from the system                          │
+   │  • Preconditions: User is logged in                                    │
+   │  • Main Flow: Logout request → Clear session → Redirect to login       │
+   │  • Postconditions: User is logged out and session is cleared           │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+2. FLIGHT MANAGEMENT USE CASES
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC6: Search Flights                                                    │
+   │  • Actor: Registered User                                               │
+   │  • Description: User searches for available flights                    │
+   │  • Preconditions: User is logged in                                    │
+   │  • Main Flow: Enter criteria → Validate → Generate flights → Display   │
+   │  • Postconditions: Flight search results are displayed                 │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC7: View Available Flights                                            │
+   │  • Actor: Registered User                                               │
+   │  • Description: User views list of available flights                   │
+   │  • Preconditions: Flight search has been performed                     │
+   │  • Main Flow: Display flight list → View details → Sort/filter         │
+   │  • Postconditions: User can see available flights                      │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC8: Book Flight                                                       │
+   │  • Actor: Registered User                                               │
+   │  • Description: User books a selected flight                           │
+   │  • Preconditions: User is logged in and flight is selected             │
+   │  • Main Flow: Select flight → Create booking → Save to DB → Confirm   │
+   │  • Postconditions: Flight is booked and confirmation is shown          │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC9: View Flight Booking Details                                       │
+   │  • Actor: Registered User                                               │
+   │  • Description: User views details of flight booking                   │
+   │  • Preconditions: User has flight bookings                             │
+   │  • Main Flow: Access booking history → Retrieve data → Display details │
+   │  • Postconditions: Flight booking details are displayed                │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC10: Cancel Flight Booking                                            │
+   │  • Actor: Registered User                                               │
+   │  • Description: User cancels a flight booking                          │
+   │  • Preconditions: User has active flight booking                       │
+   │  • Main Flow: Select booking → Confirm → Update status → Remove from DB│
+   │  • Postconditions: Flight booking is cancelled                         │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+3. HOTEL MANAGEMENT USE CASES
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC11: Search Hotels                                                    │
+   │  • Actor: Registered User                                               │
+   │  • Description: User searches for available hotels                     │
+   │  • Preconditions: User is logged in                                    │
+   │  • Main Flow: Enter criteria → Validate → Generate hotels → Display    │
+   │  • Postconditions: Hotel search results are displayed                  │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC12: View Available Hotels                                            │
+   │  • Actor: Registered User                                               │
+   │  • Description: User views list of available hotels                    │
+   │  • Preconditions: Hotel search has been performed                      │
+   │  • Main Flow: Display hotel list → View details → Sort/filter          │
+   │  • Postconditions: User can see available hotels                       │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC13: Book Hotel                                                       │
+   │  • Actor: Registered User                                               │
+   │  • Description: User books a selected hotel                            │
+   │  • Preconditions: User is logged in and hotel is selected              │
+   │  • Main Flow: Select hotel → Create booking → Save to DB → Confirm    │
+   │  • Postconditions: Hotel is booked and confirmation is shown           │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC14: View Hotel Booking Details                                       │
+   │  • Actor: Registered User                                               │
+   │  • Description: User views details of hotel booking                    │
+   │  • Preconditions: User has hotel bookings                              │
+   │  • Main Flow: Access booking history → Retrieve data → Display details │
+   │  • Postconditions: Hotel booking details are displayed                 │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC15: Cancel Hotel Booking                                             │
+   │  • Actor: Registered User                                               │
+   │  • Description: User cancels a hotel booking                           │
+   │  • Preconditions: User has active hotel booking                        │
+   │  • Main Flow: Select booking → Confirm → Update status → Remove from DB│
+   │  • Postconditions: Hotel booking is cancelled                          │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+4. TOUR MANAGEMENT USE CASES
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC16: Browse Tour Packages                                             │
+   │  • Actor: Registered User                                               │
+   │  • Description: User browses available tour packages                   │
+   │  • Preconditions: User is logged in                                    │
+   │  • Main Flow: Access tour section → Display packages → View information│
+   │  • Postconditions: Tour packages are displayed                         │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC17: View Tour Details                                                │
+   │  • Actor: Registered User                                               │
+   │  • Description: User views detailed information about a tour           │
+   │  • Preconditions: Tour package is selected                             │
+   │  • Main Flow: Select tour → Display details → View pricing/itinerary  │
+   │  • Postconditions: Tour details are displayed                          │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC18: Book Tour Package                                                │
+   │  • Actor: Registered User                                               │
+   │  • Description: User books a selected tour package                     │
+   │  • Preconditions: User is logged in and tour is selected               │
+   │  • Main Flow: Select tour → Create booking → Save to Firestore → Confirm│
+   │  • Postconditions: Tour is booked and confirmation is shown            │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC19: View Tour Booking Details                                        │
+   │  • Actor: Registered User                                               │
+   │  • Description: User views details of tour booking                     │
+   │  • Preconditions: User has tour bookings                               │
+   │  • Main Flow: Access booking history → Retrieve data → Display details │
+   │  • Postconditions: Tour booking details are displayed                  │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+5. BOOKING MANAGEMENT USE CASES
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC20: View Booking History                                             │
+   │  • Actor: Registered User                                               │
+   │  • Description: User views all booking history                         │
+   │  • Preconditions: User is logged in                                    │
+   │  • Main Flow: Access history page → Retrieve from SQLite/Firestore → Display│
+   │  • Postconditions: Complete booking history is displayed               │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC21: Manage Bookings                                                  │
+   │  • Actor: Registered User                                               │
+   │  • Description: User manages existing bookings                         │
+   │  • Preconditions: User has bookings                                    │
+   │  • Main Flow: View booking list → Select booking → Perform actions     │
+   │  • Postconditions: Bookings are managed as requested                   │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC22: Update Booking Status                                            │
+   │  • Actor: Registered User, System Administrator                        │
+   │  • Description: Booking status is updated                              │
+   │  • Preconditions: Booking exists                                        │
+   │  • Main Flow: Update status → Save to database → Notify user           │
+   │  • Postconditions: Booking status is updated                           │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC23: Export Booking Details                                           │
+   │  • Actor: Registered User                                               │
+   │  • Description: User exports booking details                           │
+   │  • Preconditions: User has bookings                                    │
+   │  • Main Flow: Request export → Generate data → Provide export file     │
+   │  • Postconditions: Booking details are exported                        │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+6. SYSTEM USE CASES
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC24: Access Help System                                               │
+   │  • Actor: Registered User, Guest User                                  │
+   │  • Description: User accesses help and support system                  │
+   │  • Preconditions: None                                                 │
+   │  • Main Flow: Access help page → Display information → Search topics   │
+   │  • Postconditions: Help information is displayed                       │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC25: View About Information                                           │
+   │  • Actor: Registered User, Guest User                                  │
+   │  • Description: User views about information                           │
+   │  • Preconditions: None                                                 │
+   │  • Main Flow: Access about page → Display information                  │
+   │  • Postconditions: About information is displayed                      │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC26: Manage App Settings                                              │
+   │  • Actor: Registered User                                               │
+   │  • Description: User manages application settings                      │
+   │  • Preconditions: User is logged in                                    │
+   │  • Main Flow: Access settings → Modify settings → Save to SharedPrefs  │
+   │  • Postconditions: App settings are updated                            │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC27: Handle Offline Mode                                              │
+   │  • Actor: Registered User                                               │
+   │  • Description: System handles offline operations                      │
+   │  • Preconditions: User is offline                                      │
+   │  • Main Flow: Detect offline → Enable offline mode → Use local data → Sync│
+   │  • Postconditions: System operates in offline mode                     │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │  UC28: Sync Data                                                        │
+   │  • Actor: Registered User, System Administrator, Firebase Services     │
+   │  • Description: System synchronizes data between local and cloud storage│
+   │  • Preconditions: System is online                                     │
+   │  • Main Flow: Detect online → Sync local to cloud → Download cloud → Resolve conflicts│
+   │  • Postconditions: Data is synchronized                                │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+===============================================================================
+                                USE CASE RELATIONSHIPS
+===============================================================================
+
+INCLUDE RELATIONSHIPS:
+├─ UC8 (Book Flight) includes UC6 (Search Flights)
+├─ UC13 (Book Hotel) includes UC11 (Search Hotels)
+├─ UC18 (Book Tour Package) includes UC16 (Browse Tour Packages)
+└─ UC20 (View Booking History) includes UC9, UC14, UC19 (View Booking Details)
+
+EXTEND RELATIONSHIPS:
+├─ UC27 (Handle Offline Mode) extends UC6, UC11, UC16 (Search operations)
+└─ UC28 (Sync Data) extends UC8, UC13, UC18 (Booking operations)
+
+GENERALIZATION RELATIONSHIPS:
+├─ UC6, UC11, UC16 (Search operations) are specialized forms of search
+├─ UC8, UC13, UC18 (Booking operations) are specialized forms of booking
+└─ UC9, UC14, UC19 (View booking details) are specialized forms of viewing bookings
+
+===============================================================================
+                                SYSTEM BOUNDARIES
+===============================================================================
+
+INTERNAL SYSTEM:
+├─ All use cases within the Travel Booking System boundary
+├─ Local data management and processing
+├─ User interface and interaction handling
+├─ Business logic implementation
+└─ Local storage management
+
+EXTERNAL SYSTEMS:
+├─ Firebase Services for authentication and cloud storage
+├─ Internet services for external data access
+├─ Device storage for local data persistence
+├─ Email services for password reset
+└─ External APIs for additional functionality
+
+===============================================================================
+                                NON-FUNCTIONAL REQUIREMENTS
+===============================================================================
+
+PERFORMANCE:
+├─ Response time for search operations < 2 seconds
+├─ Booking confirmation within 5 seconds
+├─ Offline mode support for basic operations
+├─ Efficient data synchronization
+└─ Minimal network usage
+
+SECURITY:
+├─ Secure authentication via Firebase
+├─ Data encryption for sensitive information
+├─ User data isolation and privacy protection
+├─ Secure session management
+└─ Input validation and sanitization
+
+USABILITY:
+├─ Intuitive user interface
+├─ Clear error messages and feedback
+├─ Responsive design for different screen sizes
+├─ Consistent navigation patterns
+└─ Accessibility compliance
+
+RELIABILITY:
+├─ 99.9% system availability
+├─ Data backup and recovery mechanisms
+├─ Graceful error handling and recovery
+├─ Offline functionality
+└─ Data consistency across devices
+
+=============================================================================== 

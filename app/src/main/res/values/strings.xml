@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Travaura</string>
+    
+    <string-array name="room_types">
+        <item>Standard Room</item>
+        <item>Deluxe Room</item>
+        <item>Suite</item>
+        <item>Executive Room</item>
+        <item>Presidential Suite</item>
+    </string-array>
+    
+    <string-array name="guests_numbers">
+        <item>1 Guest</item>
+        <item>2 Guests</item>
+        <item>3 Guests</item>
+        <item>4 Guests</item>
+        <item>5+ Guests</item>
+    </string-array>
+</resources>

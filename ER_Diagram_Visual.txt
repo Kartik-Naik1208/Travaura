@@ -1,0 +1,215 @@
+===============================================================================
+                    TRAVEL BOOKING APPLICATION - ER DIAGRAM
+===============================================================================
+
+DATABASE ARCHITECTURE:
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           HYBRID STORAGE SYSTEM                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  FIREBASE FIRESTORE                    │  SQLITE DATABASES                  │
+│  (Cloud Storage)                       │  (Local Storage)                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  • User Management                     │  • FlightBookings.db               │
+│  • Tour Bookings                       │  • HotelBookings.db                │
+│  • Authentication                      │  • Offline Capability             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+===============================================================================
+                                ENTITIES
+===============================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                                USERS                                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  Primary Key: user_id (Firebase UID)                                        │
+│                                                                             │
+│  Attributes:                                                                │
+│  ├─ email: string                                                           │
+│  ├─ created_at: long                                                        │
+│  └─ last_login: long                                                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        │ (1:N)
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                            FLIGHT_BOOKINGS                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  Primary Key: id (Auto-increment)                                           │
+│  Foreign Key: user_id → USERS.user_id                                       │
+│                                                                             │
+│  Attributes:                                                                │
+│  ├─ user_id: string (FK)                                                    │
+│  ├─ airline_name: string                                                    │
+│  ├─ flight_number: string                                                   │
+│  ├─ departure_time: string                                                  │
+│  ├─ arrival_time: string                                                    │
+│  ├─ duration: string                                                        │
+│  ├─ from_city: string                                                       │
+│  ├─ to_city: string                                                         │
+│  ├─ class_type: string (Economy/Business/First Class)                      │
+│  ├─ price: integer                                                          │
+│  ├─ passengers: integer                                                     │
+│  ├─ departure_date: string                                                  │
+│  ├─ booking_date: string                                                    │
+│  └─ booking_status: string (Confirmed/Cancelled)                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                             HOTEL_BOOKINGS                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  Primary Key: id (Auto-increment)                                           │
+│  Foreign Key: user_id → USERS.user_id                                       │
+│                                                                             │
+│  Attributes:                                                                │
+│  ├─ user_id: string (FK)                                                    │
+│  ├─ hotel_name: string                                                      │
+│  ├─ location: string                                                        │
+│  ├─ check_in_date: string                                                   │
+│  ├─ check_out_date: string                                                  │
+│  ├─ room_type: string                                                       │
+│  ├─ guests: string                                                          │
+│  ├─ rating: string                                                          │
+│  ├─ price: string                                                           │
+│  ├─ booking_date: string                                                    │
+│  └─ booking_status: string (Confirmed/Cancelled)                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                             TOUR_BOOKINGS                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  (Firebase Firestore Collection)                                            │
+│                                                                             │
+│  Attributes:                                                                │
+│  ├─ tour_title: string                                                      │
+│  ├─ tour_description: string                                                │
+│  ├─ tour_price: string                                                      │
+│  ├─ tour_days: string                                                       │
+│  ├─ booking_date: string                                                    │
+│  ├─ booking_status: string                                                  │
+│  └─ user_id: string (Reference to USERS)                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+===============================================================================
+                            TEMPORARY ENTITIES
+===============================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                                FLIGHTS                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  (Generated dynamically for display)                                        │
+│                                                                             │
+│  Attributes:                                                                │
+│  ├─ airline_name: string                                                    │
+│  ├─ flight_number: string                                                   │
+│  ├─ departure_time: string                                                  │
+│  ├─ arrival_time: string                                                    │
+│  ├─ duration: string                                                        │
+│  ├─ departure_city: string                                                  │
+│  ├─ arrival_city: string                                                    │
+│  ├─ class_type: string                                                      │
+│  └─ price: integer                                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                                HOTELS                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  (Generated dynamically for display)                                        │
+│                                                                             │
+│  Attributes:                                                                │
+│  ├─ name: string                                                            │
+│  ├─ rating: string                                                          │
+│  ├─ price: string                                                           │
+│  ├─ room_type: string                                                       │
+│  └─ guests: string                                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+===============================================================================
+                            RELATIONSHIPS
+===============================================================================
+
+USERS (1) ──────────────── (N) FLIGHT_BOOKINGS
+    │                           "has"
+    │
+    ├─────────────── (N) HOTEL_BOOKINGS
+    │                   "has"
+    │
+    └─────────────── (N) TOUR_BOOKINGS
+                        "has"
+
+===============================================================================
+                            DATA FLOW
+===============================================================================
+
+1. USER AUTHENTICATION
+   ┌─────────────┐
+   │   Firebase  │
+   │     Auth    │
+   └─────────────┘
+           │
+           ▼
+   ┌─────────────┐
+   │   USERS     │
+   │ (Firestore) │
+   └─────────────┘
+
+2. FLIGHT BOOKING PROCESS
+   ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+   │   Search    │───▶│   Display   │───▶│   Book      │
+   │  Criteria   │    │   Flights   │    │  Flight     │
+   └─────────────┘    └─────────────┘    └─────────────┘
+                              │                   │
+                              ▼                   ▼
+                       ┌─────────────┐    ┌─────────────┐
+                       │   FLIGHTS   │    │FLIGHT_BOOKINGS│
+                       │(Temporary)  │    │  (SQLite)   │
+                       └─────────────┘    └─────────────┘
+
+3. HOTEL BOOKING PROCESS
+   ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+   │   Search    │───▶│   Display   │───▶│   Book      │
+   │  Criteria   │    │   Hotels    │    │  Hotel      │
+   └─────────────┘    └─────────────┘    └─────────────┘
+                              │                   │
+                              ▼                   ▼
+                       ┌─────────────┐    ┌─────────────┐
+                       │   HOTELS    │    │HOTEL_BOOKINGS│
+                       │(Temporary)  │    │  (SQLite)   │
+                       └─────────────┘    └─────────────┘
+
+4. BOOKING HISTORY
+   ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+   │   SQLite    │    │  Firestore  │    │  Combined   │
+   │  Databases  │    │ Collections │    │   History   │
+   └─────────────┘    └─────────────┘    └─────────────┘
+           │                   │                   │
+           └───────────────────┼───────────────────┘
+                               │
+                               ▼
+                       ┌─────────────┐
+                       │   Display   │
+                       │   History   │
+                       └─────────────┘
+
+===============================================================================
+                            SECURITY FEATURES
+===============================================================================
+
+• Firebase Authentication for user management
+• User-specific data isolation
+• Booking data linked to authenticated users
+• Local SQLite databases for offline capability
+• Cloud synchronization via Firebase
+
+===============================================================================
+                            KEY FEATURES
+===============================================================================
+
+• Hybrid storage approach (SQLite + Firebase)
+• Real-time user authentication
+• Offline booking capability
+• Multi-service booking (Flights, Hotels, Tours)
+• Booking history management
+• User profile management
+• Help system with chat functionality
+
+=============================================================================== 

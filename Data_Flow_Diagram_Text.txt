@@ -1,0 +1,556 @@
+===============================================================================
+                    DATA FLOW DIAGRAM (DFD) - TRAVEL BOOKING APPLICATION
+===============================================================================
+
+SYSTEM OVERVIEW:
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           TRAVEL BOOKING SYSTEM                             │
+│                                                                             │
+│  External Entities: User, Firebase Services, Internet Services             │
+│  Processes: Authentication, Booking, Search, Profile Management            │
+│  Data Stores: SQLite, Firestore, SharedPreferences, Local Cache           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+===============================================================================
+                                LEVEL 0 - CONTEXT DIAGRAM
+===============================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           EXTERNAL ENTITIES                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  USER                    │  FIREBASE SERVICES    │  INTERNET SERVICES      │
+│  • End user of the app   │  • Authentication     │  • External APIs        │
+│  • Provides input data   │  • Cloud database     │  • Search services      │
+│  • Receives output data  │  • Real-time sync     │  • Payment gateways     │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        TRAVEL BOOKING SYSTEM                               │
+│                                                                             │
+│  • Processes user requests                                                  │
+│  • Manages data flow                                                        │
+│  • Handles business logic                                                   │
+│  • Provides user interface                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+===============================================================================
+                                LEVEL 1 - SYSTEM OVERVIEW
+===============================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              PROCESSES                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  AUTHENTICATION PROCESS    │  BOOKING PROCESS      │  SEARCH PROCESS        │
+│  • User login             │  • Flight booking      │  • Flight search       │
+│  • User registration      │  • Hotel booking       │  • Hotel search        │
+│  • Password reset         │  • Tour booking        │  • Data generation     │
+│  • Session management     │  • Payment processing  │  • Result filtering    │
+│                           │  • Confirmation        │  • Caching             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  PROFILE MANAGEMENT       │  BOOKING HISTORY       │  DATA MANAGEMENT       │
+│  • User profile update    │  • View bookings       │  • Data synchronization│
+│  • Preferences management │  • Booking details     │  • Local storage       │
+│  • Settings configuration │  • Booking cancellation│  • Cache management    │
+│  • Account management     │  • Booking status      │  • Data cleanup        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              DATA STORES                                    │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  SQLITE DATABASES         │  FIREBASE FIRESTORE    │  SHARED PREFERENCES    │
+│  • FlightBookings.db      │  • User profiles       │  • Username            │
+│  • HotelBookings.db       │  • Tour bookings       │  • User preferences    │
+│  • Local booking data     │  • Session data        │  • App settings        │
+│  • Offline capability     │  • Real-time sync      │  • Cache settings      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  LOCAL CACHE              │  TEMPORARY STORAGE     │  SESSION DATA          │
+│  • Search results         │  • Generated data      │  • Authentication      │
+│  • Frequently accessed    │  • Temporary files     │  • User context        │
+│  • Performance optimization│  • App state          │  • Navigation state    │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+===============================================================================
+                                LEVEL 2 - DETAILED DATA FLOW
+===============================================================================
+
+1. AUTHENTICATION DATA FLOW
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                        Authentication Processes                          │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   User Input Data:
+   ├─ Email address
+   ├─ Password
+   ├─ Username (registration)
+   └─ Confirm password (registration)
+   
+   Validation Process:
+   ├─ Input sanitization
+   ├─ Format validation
+   ├─ Length validation
+   └─ Password confirmation check
+   
+   Authentication Process:
+   ├─ Firebase authentication
+   ├─ User account creation (registration)
+   ├─ Session management
+   └─ Token generation
+   
+   Data Storage:
+   ├─ User profile (Firestore)
+   ├─ Session data (SharedPreferences)
+   ├─ Local user data (SharedPreferences)
+   └─ Authentication tokens (Firebase)
+
+2. BOOKING DATA FLOW
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                          Booking Processes                               │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   Search Input Data:
+   ├─ Flight search criteria
+   │  ├─ Departure city
+   │  ├─ Arrival city
+   │  ├─ Travel date
+   │  ├─ Number of passengers
+   │  └─ Class type
+   │
+   ├─ Hotel search criteria
+   │  ├─ Location
+   │  ├─ Check-in date
+   │  ├─ Check-out date
+   │  ├─ Room type
+   │  └─ Number of guests
+   │
+   └─ Tour search criteria
+      ├─ Destination
+      ├─ Duration
+      ├─ Budget
+      └─ Travel dates
+   
+   Data Generation Process:
+   ├─ Flight data generation
+   │  ├─ Random flight generation
+   │  ├─ Price calculation
+   │  ├─ Availability check
+   │  └─ Route optimization
+   │
+   ├─ Hotel data generation
+   │  ├─ Random hotel generation
+   │  ├─ Rating assignment
+   │  ├─ Price calculation
+   │  └─ Availability check
+   │
+   └─ Tour data generation
+      ├─ Tour package creation
+      ├─ Price calculation
+      ├─ Duration assignment
+      └─ Description generation
+   
+   Booking Process:
+   ├─ User selection
+   ├─ Booking validation
+   ├─ Payment processing (simulated)
+   ├─ Booking confirmation
+   └─ Data storage
+   
+   Data Storage:
+   ├─ Flight bookings (SQLite + Firestore)
+   ├─ Hotel bookings (SQLite + Firestore)
+   ├─ Tour bookings (Firestore only)
+   └─ Booking history (combined sources)
+
+3. SEARCH DATA FLOW
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                          Search Processes                                │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   Search Input:
+   ├─ User preferences
+   ├─ Search criteria
+   ├─ Filters
+   └─ Sort options
+   
+   Search Processing:
+   ├─ Criteria validation
+   ├─ Data retrieval
+   ├─ Result filtering
+   ├─ Sorting
+   └─ Pagination
+   
+   Result Generation:
+   ├─ Data formatting
+   ├─ Price calculation
+   ├─ Availability check
+   ├─ Result caching
+   └─ Response preparation
+
+4. PROFILE MANAGEMENT DATA FLOW
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                       Profile Management Process                         │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   Profile Data:
+   ├─ User information
+   ├─ Preferences
+   ├─ Settings
+   └─ Account details
+   
+   Management Process:
+   ├─ Data retrieval
+   ├─ Data update
+   ├─ Validation
+   ├─ Synchronization
+   └─ Storage
+   
+   Data Storage:
+   ├─ User profile (Firestore)
+   ├─ Local preferences (SharedPreferences)
+   ├─ Settings (SharedPreferences)
+   └─ Cache (Local storage)
+
+===============================================================================
+                                DATA FLOW PATTERNS
+===============================================================================
+
+1. USER AUTHENTICATION PATTERN
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                    Authentication Flow Pattern                          │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   User Input → Input Validation → Firebase Authentication → Session Creation → 
+   Data Retrieval → Local Storage → Navigation
+   
+   Detailed Steps:
+   1. User enters credentials
+   2. Client-side validation
+   3. Firebase authentication
+   4. Session token generation
+   5. User profile retrieval
+   6. Local data storage
+   7. Navigation to main app
+
+2. BOOKING PATTERN
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                       Booking Flow Pattern                              │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   Search Input → Data Generation → User Selection → Booking Creation → 
+   Validation → Storage → Confirmation
+   
+   Detailed Steps:
+   1. User provides search criteria
+   2. System generates available options
+   3. User selects preferred option
+   4. Booking object creation
+   5. Data validation
+   6. Database storage
+   7. Confirmation to user
+
+3. DATA SYNCHRONIZATION PATTERN
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                    Synchronization Flow Pattern                         │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   Local Changes → Cloud Storage → Real-time Sync → Other Devices
+   
+   Detailed Steps:
+   1. Local data modification
+   2. Cloud storage update
+   3. Real-time synchronization
+   4. Multi-device consistency
+   5. Conflict resolution
+
+4. OFFLINE PATTERN
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                        Offline Flow Pattern                             │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   Local Storage → Offline Operations → Sync When Online → Cloud Update
+   
+   Detailed Steps:
+   1. Local data access
+   2. Offline operations
+   3. Change tracking
+   4. Connection restoration
+   5. Data synchronization
+
+===============================================================================
+                                DATA ELEMENTS
+===============================================================================
+
+USER DATA ELEMENTS:
+├─ Profile Information
+│  ├─ Email address
+│  ├─ Username
+│  ├─ User ID (Firebase UID)
+│  ├─ Account creation date
+│  ├─ Last login timestamp
+│  └─ Account status
+│
+├─ Session Data
+│  ├─ Authentication tokens
+│  ├─ Login status
+│  ├─ Session duration
+│  ├─ Device information
+│  └─ Security context
+│
+└─ Preferences
+    ├─ User settings
+    ├─ Saved searches
+    ├─ Favorite destinations
+    ├─ Notification preferences
+    └─ Privacy settings
+
+BOOKING DATA ELEMENTS:
+├─ Flight Bookings
+│  ├─ Booking ID
+│  ├─ User ID
+│  ├─ Airline name
+│  ├─ Flight number
+│  ├─ Departure time
+│  ├─ Arrival time
+│  ├─ Duration
+│  ├─ From city
+│  ├─ To city
+│  ├─ Class type
+│  ├─ Price
+│  ├─ Number of passengers
+│  ├─ Departure date
+│  ├─ Booking date
+│  └─ Booking status
+│
+├─ Hotel Bookings
+│  ├─ Booking ID
+│  ├─ User ID
+│  ├─ Hotel name
+│  ├─ Location
+│  ├─ Check-in date
+│  ├─ Check-out date
+│  ├─ Room type
+│  ├─ Number of guests
+│  ├─ Rating
+│  ├─ Price
+│  ├─ Booking date
+│  └─ Booking status
+│
+└─ Tour Bookings
+    ├─ Tour title
+    ├─ Tour description
+    ├─ Tour price
+    ├─ Tour duration
+    ├─ Booking date
+    ├─ Booking status
+    └─ User ID
+
+SEARCH DATA ELEMENTS:
+├─ Search Criteria
+│  ├─ Search type (flight/hotel/tour)
+│  ├─ Location information
+│  ├─ Date ranges
+│  ├─ Number of travelers
+│  ├─ Budget constraints
+│  └─ Preferences
+│
+├─ Search Results
+│  ├─ Generated options
+│  ├─ Pricing information
+│  ├─ Availability status
+│  ├─ Rating information
+│  └─ Booking links
+│
+└─ Cached Data
+    ├─ Recent searches
+    ├─ Frequently accessed data
+    ├─ Search history
+    └─ Performance optimization data
+
+===============================================================================
+                                SECURITY CONSIDERATIONS
+===============================================================================
+
+DATA PROTECTION:
+├─ Encryption
+│  ├─ HTTPS transmission
+│  ├─ Data encryption at rest
+│  ├─ Secure key management
+│  └─ End-to-end encryption
+│
+├─ Authentication
+│  ├─ Firebase authentication
+│  ├─ Multi-factor authentication
+│  ├─ Session management
+│  └─ Token-based security
+│
+├─ Authorization
+│  ├─ User-specific data access
+│  ├─ Role-based permissions
+│  ├─ Data isolation
+│  └─ Access control lists
+│
+└─ Validation
+    ├─ Input sanitization
+    ├─ Server-side validation
+    ├─ Data integrity checks
+    └─ Malicious input prevention
+
+PRIVACY PROTECTION:
+├─ User Consent
+│  ├─ Clear data usage policies
+│  ├─ Opt-in/opt-out mechanisms
+│  ├─ Transparent data collection
+│  └─ User control over data
+│
+├─ Data Minimization
+│  ├─ Collect only necessary data
+│  ├─ Purpose limitation
+│  ├─ Data retention policies
+│  └─ Anonymization options
+│
+├─ Access Control
+│  ├─ User can only access own data
+│  ├─ Secure data sharing
+│  ├─ Audit trails
+│  └─ Data breach prevention
+│
+└─ Compliance
+    ├─ GDPR compliance
+    ├─ Data protection regulations
+    ├─ Privacy by design
+    └─ Regular security audits
+
+===============================================================================
+                                PERFORMANCE CONSIDERATIONS
+===============================================================================
+
+CACHING STRATEGY:
+├─ Local Cache
+│  ├─ Frequently accessed data
+│  ├─ Search results
+│  ├─ User preferences
+│  └─ App state
+│
+├─ Memory Cache
+│  ├─ Active session data
+│  ├─ Current search results
+│  ├─ UI state
+│  └─ Temporary data
+│
+├─ Disk Cache
+│  ├─ Persistent data
+│  ├─ Offline capability
+│  ├─ Large data sets
+│  └─ Backup data
+│
+└─ Cache Management
+    ├─ Cache invalidation
+    ├─ Memory management
+    ├─ Storage optimization
+    └─ Performance monitoring
+
+DATA OPTIMIZATION:
+├─ Network Efficiency
+│  ├─ Minimal API calls
+│  ├─ Batch operations
+│  ├─ Data compression
+│  └─ Connection pooling
+│
+├─ Storage Efficiency
+│  ├─ Data compression
+│  ├─ Indexing strategies
+│  ├─ Cleanup processes
+│  └─ Storage monitoring
+│
+├─ Query Optimization
+│  ├─ Efficient queries
+│  ├─ Result pagination
+│  ├─ Lazy loading
+│  └─ Query caching
+│
+└─ Resource Management
+    ├─ Memory allocation
+    ├─ CPU utilization
+    ├─ Battery optimization
+    └─ Background processing
+
+===============================================================================
+                                ERROR HANDLING
+===============================================================================
+
+NETWORK ERRORS:
+├─ Offline Mode
+│  ├─ Local operations
+│  ├─ Data caching
+│  ├─ Sync when online
+│  └─ Offline indicators
+│
+├─ Retry Logic
+│  ├─ Automatic retry
+│  ├─ Exponential backoff
+│  ├─ Retry limits
+│  └─ User notifications
+│
+├─ Error Recovery
+│  ├─ Graceful degradation
+│  ├─ Alternative data sources
+│  ├─ Fallback mechanisms
+│  └─ Error logging
+│
+└─ User Communication
+    ├─ Clear error messages
+    ├─ Status updates
+    ├─ Progress indicators
+    └─ Recovery suggestions
+
+DATA VALIDATION:
+├─ Input Validation
+│  ├─ Client-side validation
+│  ├─ Format checking
+│  ├─ Range validation
+│  └─ Required field checks
+│
+├─ Server Validation
+│  ├─ Server-side validation
+│  ├─ Business rule validation
+│  ├─ Data integrity checks
+│  └─ Security validation
+│
+├─ Data Consistency
+│  ├─ Cross-field validation
+│  ├─ Referential integrity
+│  ├─ Data synchronization
+│  └─ Conflict resolution
+│
+└─ Error Reporting
+    ├─ Detailed error logs
+    ├─ User-friendly messages
+    ├─ Error categorization
+    └─ Debug information
+
+RECOVERY MECHANISMS:
+├─ Data Backup
+│  ├─ Local backup
+│  ├─ Cloud backup
+│  ├─ Incremental backup
+│  └─ Backup verification
+│
+├─ Sync Recovery
+│  ├─ Automatic sync
+│  ├─ Conflict resolution
+│  ├─ Data reconciliation
+│  └─ Sync status monitoring
+│
+├─ User Notifications
+│  ├─ Status updates
+│  ├─ Progress indicators
+│  ├─ Error notifications
+│  └─ Recovery options
+│
+└─ System Recovery
+    ├─ App restart
+    ├─ Cache clearing
+    ├─ Data restoration
+    └─ System diagnostics
+
+=============================================================================== 

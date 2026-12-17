@@ -1,0 +1,426 @@
+===============================================================================
+                    REGISTRATION PAGE SEQUENCE DIAGRAM
+===============================================================================
+
+ACTORS/COMPONENTS:
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  User              │  Register           │  FirebaseAuth        │  Firestore │
+│  (End User)        │  (Registration)     │  (Authentication)    │  (Database)│
+│                    │                     │                     │            │
+│  UserDataManager   │  SharedPreferences  │  MainActivity        │  Homepage  │
+│  (Data Handler)    │  (Local Storage)    │  (Login Page)        │  (Main App)│
+└─────────────────────────────────────────────────────────────────────────────┘
+
+===============================================================================
+                                SEQUENCE FLOW
+===============================================================================
+
+1. APP STARTUP CHECK
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                           onStart() Method                              │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   User                    Register              FirebaseAuth              Homepage
+     │                          │                          │                          │
+     │                          │───getInstance()─────────▶│                          │
+     │                          │                          │                          │
+     │                          │───getCurrentUser()──────▶│                          │
+     │                          │                          │                          │
+     │                          │◀──currentUser (null)─────│                          │
+     │                          │                          │                          │
+     │                          │                          │                          │
+     │                          │                          │                          │
+     │                          │                          │                          │
+
+2. USER INPUT PHASE
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                        User Enters Registration Data                    │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   User                    Register              FirebaseAuth
+     │                          │                          │
+     │───Enter Username────────▶│                          │
+     │                          │                          │
+     │───Enter Email───────────▶│                          │
+     │                          │                          │
+     │───Enter Password────────▶│                          │
+     │                          │                          │
+     │───Enter Confirm Password▶│                          │
+     │                          │                          │
+     │───Click Register Button─▶│                          │
+     │                          │                          │
+
+3. INPUT VALIDATION PHASE
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                        Comprehensive Input Validation                    │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   User                    Register              FirebaseAuth
+     │                          │                          │
+     │                          │───Validate Username──────│
+     │                          │                          │
+     │◀──"Enter Username" Toast─│                          │
+     │                          │                          │
+     │                          │───Validate Email─────────│
+     │                          │                          │
+     │◀──"Enter Email" Toast────│                          │
+     │                          │                          │
+     │                          │───Validate Password──────│
+     │                          │                          │
+     │◀──"Enter Password" Toast─│                          │
+     │                          │                          │
+     │                          │───Validate Confirm Pass──│
+     │                          │                          │
+     │◀──"Confirm Password"─────│                          │
+     │                          │                          │
+     │                          │───Check Password Match───│
+     │                          │                          │
+     │◀──"Passwords don't match"│                          │
+     │                          │                          │
+     │                          │───Check Password Length──│
+     │                          │                          │
+     │◀──"Password too short"───│                          │
+     │                          │                          │
+     │                          │───Check Username Length──│
+     │                          │                          │
+     │◀──"Username too short"───│                          │
+     │                          │                          │
+
+4. REGISTRATION PROCESS
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                      Account Creation Process                           │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   User                    Register              FirebaseAuth              UserDataManager              Firestore              SharedPreferences
+     │                          │                          │                          │                          │                          │
+     │◀──"Creating account..."──│                          │                          │                          │                          │
+     │                          │                          │                          │                          │                          │
+     │                          │───createUserWithEmailAndPassword()─────────────────▶│                          │                          │                          │
+     │                          │                          │                          │                          │                          │
+     │                          │                          │───Validate Email Format─│                          │                          │                          │
+     │                          │                          │                          │                          │                          │
+     │                          │                          │───Check Email Availability│                          │                          │                          │
+     │                          │                          │                          │                          │                          │
+     │                          │                          │───Create User Account───│                          │                          │                          │
+     │                          │                          │                          │                          │                          │
+     │                          │◀──AuthResult (success)───│                          │                          │                          │                          │
+     │                          │                          │                          │                          │                          │
+     │                          │───getCurrentUser()──────▶│                          │                          │                          │                          │
+     │                          │                          │                          │                          │                          │                          │
+     │                          │◀──FirebaseUser───────────│                          │                          │                          │                          │
+     │                          │                          │                          │                          │                          │                          │
+     │                          │───saveUserData()─────────│                          │                          │                          │                          │
+     │                          │                          │                          │                          │                          │                          │
+     │                          │                          │───Create user document──│                          │                          │                          │
+     │                          │                          │                          │                          │                          │                          │
+     │                          │                          │◀──Success───────────────│                          │                          │                          │
+     │                          │                          │                          │                          │                          │                          │
+     │                          │◀──Success────────────────│                          │                          │                          │                          │
+     │                          │                          │                          │                          │                          │                          │
+     │                          │───saveUsername()─────────│                          │                          │                          │                          │
+     │                          │                          │                          │                          │                          │───Store username─────▶│
+     │                          │                          │                          │                          │                          │                          │
+     │                          │                          │                          │                          │                          │◀──Success─────────────│
+     │                          │                          │                          │                          │                          │                          │
+     │                          │◀──Success────────────────│                          │                          │                          │                          │
+     │                          │                          │                          │                          │                          │                          │
+     │◀──"Account created!"─────│                          │                          │                          │                          │                          │
+     │                          │                          │                          │                          │                          │                          │
+     │                          │───startActivity(MainActivity)│                          │                          │                          │                          │                          │
+     │                          │                          │                          │                          │                          │                          │
+     │                          │───finish()───────────────│                          │                          │                          │                          │                          │
+
+5. ERROR HANDLING (Registration Failed)
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                        Registration Failure                             │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   User                    Register              FirebaseAuth
+     │                          │                          │
+     │                          │───createUserWithEmailAndPassword()─────────▶│
+     │                          │                          │
+     │                          │                          │───Validate Email Format─│
+     │                          │                          │
+     │                          │                          │───Check Email Availability│
+     │                          │                          │
+     │                          │                          │◀──AuthResult (failure)──│
+     │                          │                          │
+     │                          │◀──AuthResult (failure)───│                          │
+     │                          │                          │
+     │                          │───Get error message──────│                          │
+     │                          │                          │
+     │◀──Error message Toast────│                          │                          │
+
+6. ALTERNATIVE NAVIGATION
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                        Navigation to Login Page                         │
+   └─────────────────────────────────────────────────────────────────────────┘
+   
+   User                    Register              MainActivity
+     │                          │                          │
+     │───Click "Login" Text────▶│                          │
+     │                          │───startActivity(MainActivity)│                          │
+     │                          │                          │
+     │                          │───finish()───────────────│                          │
+
+===============================================================================
+                            DETAILED COMPONENT ANALYSIS
+===============================================================================
+
+REGISTER ACTIVITY RESPONSIBILITIES:
+├─ User Interface Management
+│  ├─ Handle username input field
+│  ├─ Handle email input field
+│  ├─ Handle password input field
+│  ├─ Handle confirm password input field
+│  ├─ Handle register button clicks
+│  └─ Handle login text clicks
+│
+├─ Input Validation
+│  ├─ Check for empty username field
+│  ├─ Validate username minimum length (3 characters)
+│  ├─ Check for empty email field
+│  ├─ Check for empty password field
+│  ├─ Validate password minimum length (6 characters)
+│  ├─ Check for empty confirm password field
+│  ├─ Verify password match
+│  └─ Display validation error messages
+│
+├─ Registration Management
+│  ├─ Initialize FirebaseAuth instance
+│  ├─ Call Firebase account creation methods
+│  ├─ Handle registration results
+│  ├─ Save user data on successful registration
+│  └─ Update local storage
+│
+├─ Navigation Control
+│  ├─ Redirect to MainActivity on successful registration
+│  ├─ Navigate to MainActivity from login text
+│  ├─ Redirect to Homepage if already logged in
+│  └─ Manage activity lifecycle
+│
+└─ User Feedback
+    ├─ Show loading messages
+    ├─ Display success messages
+    ├─ Show error messages
+    └─ Handle Toast notifications
+
+FIREBASE AUTHENTICATION FLOW:
+├─ Initialization
+│  ├─ getInstance() - Get FirebaseAuth instance
+│  └─ getCurrentUser() - Check existing session
+│
+├─ Account Creation Process
+│  ├─ createUserWithEmailAndPassword(email, password)
+│  ├─ Validate email format
+│  ├─ Check email availability
+│  ├─ Create user account
+│  └─ Return AuthResult (success/failure)
+│
+├─ User Management
+│  ├─ Generate unique user ID
+│  ├─ Hash and store password securely
+│  ├─ Create user session
+│  └─ Provide user object
+│
+└─ Error Handling
+    ├─ Invalid email format
+    ├─ Email already in use
+    ├─ Weak password
+    ├─ Network connectivity issues
+    └─ Service unavailable
+
+USERDATA MANAGER INTEGRATION:
+├─ Profile Management
+│  ├─ Save user email to Firestore
+│  ├─ Store user ID reference
+│  ├─ Create user document
+│  └─ Track account creation time
+│
+├─ Firestore Operations
+│  ├─ Create user documents
+│  ├─ Store user metadata
+│  └─ Enable data synchronization
+│
+└─ Data Consistency
+    ├─ Ensure data integrity
+    ├─ Handle write failures
+    └─ Provide error feedback
+
+SHAREDPREFERENCES INTEGRATION:
+├─ Local Storage Management
+│  ├─ Store username locally
+│  ├─ Provide offline access
+│  └─ Maintain user preferences
+│
+├─ Data Persistence
+│  ├─ Survive app restarts
+│  ├─ Maintain user context
+│  └─ Enable quick access
+│
+└─ Security Considerations
+    ├─ Private mode storage
+    ├─ Data isolation
+    └─ Secure access patterns
+
+===============================================================================
+                            VALIDATION RULES DETAILED
+===============================================================================
+
+USERNAME VALIDATION:
+├─ Required Field
+│  ├─ Cannot be empty
+│  └─ Must contain at least one character
+│
+├─ Length Requirements
+│  ├─ Minimum: 3 characters
+│  ├─ Maximum: No explicit limit
+│  └─ Trims whitespace
+│
+├─ Content Validation
+│  ├─ Accepts alphanumeric characters
+│  ├─ Accepts special characters
+│  └─ No specific format restrictions
+│
+└─ Error Messages
+    ├─ "Enter Username" - Empty field
+    └─ "Username must be at least 3 characters" - Too short
+
+EMAIL VALIDATION:
+├─ Required Field
+│  ├─ Cannot be empty
+│  └─ Must contain at least one character
+│
+├─ Format Validation
+│  ├─ Handled by Firebase
+│  ├─ Standard email format required
+│  └─ Server-side validation
+│
+├─ Uniqueness Check
+│  ├─ Firebase ensures unique emails
+│  ├─ Prevents duplicate accounts
+│  └─ Real-time availability check
+│
+└─ Error Messages
+    ├─ "Enter Email" - Empty field
+    └─ Firebase error messages for format/uniqueness
+
+PASSWORD VALIDATION:
+├─ Required Field
+│  ├─ Cannot be empty
+│  └─ Must contain at least one character
+│
+├─ Length Requirements
+│  ├─ Minimum: 6 characters
+│  ├─ Maximum: No explicit limit
+│  └─ Firebase may have additional requirements
+│
+├─ Security Features
+│  ├─ Firebase handles hashing
+│  ├─ Secure transmission
+│  └─ Server-side validation
+│
+└─ Error Messages
+    ├─ "Enter Password" - Empty field
+    └─ "Password must be at least 6 characters" - Too short
+
+CONFIRM PASSWORD VALIDATION:
+├─ Required Field
+│  ├─ Cannot be empty
+│  └─ Must contain at least one character
+│
+├─ Match Validation
+│  ├─ Must match password field exactly
+│  ├─ Case-sensitive comparison
+│  └─ Trims whitespace before comparison
+│
+├─ Synchronization
+│  ├─ Updates with password changes
+│  ├─ Real-time validation
+│  └─ Immediate feedback
+│
+└─ Error Messages
+    ├─ "Confirm Password" - Empty field
+    └─ "Passwords do not match" - Mismatch
+
+===============================================================================
+                            ERROR SCENARIOS
+===============================================================================
+
+1. NETWORK CONNECTIVITY ISSUES:
+   ├─ Firebase service unavailable
+   ├─ Internet connection lost
+   ├─ Timeout errors
+   ├─ DNS resolution failures
+   └─ Retry mechanisms
+
+2. AUTHENTICATION FAILURES:
+   ├─ Invalid email format
+   ├─ Email already in use
+   ├─ Weak password (Firebase requirements)
+   ├─ Account creation disabled
+   └─ Too many failed attempts
+
+3. INPUT VALIDATION ERRORS:
+   ├─ Empty username field
+   ├─ Username too short (< 3 characters)
+   ├─ Empty email field
+   ├─ Empty password field
+   ├─ Password too short (< 6 characters)
+   ├─ Empty confirm password field
+   └─ Passwords don't match
+
+4. DATA STORAGE ERRORS:
+   ├─ Firestore write failures
+   ├─ SharedPreferences access issues
+   ├─ Disk space limitations
+   ├─ Permission denied errors
+   └─ Data corruption issues
+
+5. SYSTEM ERRORS:
+   ├─ Firebase configuration issues
+   ├─ App initialization failures
+   ├─ Memory allocation errors
+   ├─ Activity lifecycle issues
+   └─ Android system errors
+
+===============================================================================
+                            SECURITY CONSIDERATIONS
+===============================================================================
+
+1. INPUT SANITIZATION:
+   ├─ Trim whitespace from all inputs
+   ├─ Validate email format
+   ├─ Check for SQL injection attempts
+   ├─ Prevent XSS attacks
+   └─ Sanitize special characters
+
+2. AUTHENTICATION SECURITY:
+   ├─ Server-side credential validation
+   ├─ Secure password transmission
+   ├─ Firebase password hashing
+   ├─ Session token management
+   └─ Automatic session expiration
+
+3. DATA PROTECTION:
+   ├─ Encrypted data transmission
+   ├─ Secure local storage
+   ├─ User data isolation
+   ├─ Privacy compliance
+   └─ GDPR considerations
+
+4. ERROR HANDLING:
+   ├─ Secure error messages
+   ├─ No sensitive data exposure
+   ├─ Proper exception handling
+   ├─ Audit trail maintenance
+   └─ Logging best practices
+
+5. ACCOUNT SECURITY:
+   ├─ Unique email addresses
+   ├─ Password strength requirements
+   ├─ Account verification
+   ├─ Rate limiting
+   └─ Brute force protection
+
+=============================================================================== 
